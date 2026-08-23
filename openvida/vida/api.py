@@ -42,6 +42,7 @@ from vida_py.service.models import (
     Resource,
 )
 
+from openvida.extensions import cache
 from openvida.vida import service
 from openvida.vida.epc import (
     get_epc_part_by_path,
@@ -54,11 +55,13 @@ from openvida.vida.epc import (
 blueprint = Blueprint("api", __name__, static_folder="../static", url_prefix="/Vida")
 
 
+@cache.cached(timeout=86400)
 @blueprint.route("/DataImages/<path:filename>")
 def image_by_path(filename):
     return _send_image(LocalizedGraphics.path == filename)
 
 
+@cache.cached(timeout=86400)
 @blueprint.route("/img/<code>")
 def image_by_code(code):
     return _send_image(LocalizedGraphics.fkGraphic == code)
